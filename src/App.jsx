@@ -134,28 +134,28 @@ function Particles({ count = 2000 }) {
 }
 
 // Animated Ring Component
-function AnimatedRing({ color, position, size = 1.2, speed = 1 }) {
-  const mesh = useRef();
+// function AnimatedRing({ color, position, size = 1.2, speed = 1 }) {
+//   const mesh = useRef();
 
-  useFrame((state) => {
-    if (mesh.current) {
-      mesh.current.rotation.y = state.clock.elapsedTime * speed;
-      mesh.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.1;
-    }
-  });
+//   useFrame((state) => {
+//     if (mesh.current) {
+//       mesh.current.rotation.y = state.clock.elapsedTime * speed;
+//       mesh.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.1;
+//     }
+//   });
 
-  return (
-    <mesh ref={mesh} position={position}>
-      <ringGeometry args={[size, size + 0.1, 64]} />
-      <meshBasicMaterial
-        color={color}
-        transparent
-        opacity={0.2}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
-  );
-}
+//   return (
+//     <mesh ref={mesh} position={position}>
+//       <ringGeometry args={[size, size + 0.1, 64]} />
+//       <meshBasicMaterial
+//         color={color}
+//         transparent
+//         opacity={0.2}
+//         side={THREE.DoubleSide}
+//       />
+//     </mesh>
+//   );
+// }
 
 function AstroModel({ onSphereUpdate, speedMultiplier, targetSphere, onAnimationComplete, hoveredSphere }) {
   const group = useRef();
@@ -325,7 +325,7 @@ function AstroModel({ onSphereUpdate, speedMultiplier, targetSphere, onAnimation
   return (
     <>
       <primitive ref={group} object={scene} scale={1.2} />
-      {Object.values(SERVICES).map((service, index) => (
+      {/* {Object.values(SERVICES).map((service, index) => (
         <AnimatedRing
           key={service.title}
           color={service.color}
@@ -333,7 +333,7 @@ function AstroModel({ onSphereUpdate, speedMultiplier, targetSphere, onAnimation
           size={1.8 + index * 0.1}
           speed={0.5 + index * 0.1}
         />
-      ))}
+      ))} */}
     </>
   );
 }
