@@ -3,60 +3,59 @@ import { Suspense, useRef, useEffect } from 'react';
 import { useGLTF, useAnimations } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Timing for custom group35 animation
 const STEPS = 5;
-const ROTATE_TIME = 3.2;
-const HOLD_TIME = 0.8;
-const STEP_TIME = ROTATE_TIME + HOLD_TIME;
-const TOTAL_CUSTOM_DURATION = STEPS * STEP_TIME; // 4.0s
+const ROTATE_TIME = 0.6; // each 72° rotation takes exactly this long
+const HOLD_TIME = 0.2;   // each pause (including initial) lasts this long
+const CYCLE_TIME = HOLD_TIME + ROTATE_TIME; // time per step: hold + rotate
+const TOTAL_DURATION = STEPS * CYCLE_TIME;  // full loop: 5 * (0.2 + 0.6) = 4.0s
 
 function AstroModel() {
   const group = useRef();
   const sphereGroupRef = useRef();
   const { scene, animations } = useGLTF('/astro.glb');
-  const { actions } = useAnimations(animations, group); // play animations on the whole scene
-
+  const { actions } = useAnimations(animations, group);
   const timeRef = useRef(0);
 
   useEffect(() => {
-    // Play all GLB animations
-    Object.values(actions).forEach((action) => {
-      action?.play();
-    });
+    // Play all original GLB animations (for everything except group35)
+    Object.values(actions).forEach((action) => action?.play());
 
-    // Find and initialize group35 (will be manually controlled)
+    // Find and initialize group35
     scene.traverse((obj) => {
       if (obj.name === 'group35') {
         sphereGroupRef.current = obj;
-        obj.quaternion.set(0, 0, 0, 1); // ensure valid start
+        obj.quaternion.set(0, 0, 0, 1); // identity
       }
     });
   }, [actions, scene]);
 
   useFrame((_, delta) => {
-    // Play custom animation ONLY on group35
     if (!sphereGroupRef.current) return;
 
     timeRef.current += delta;
-    const localTime = timeRef.current % TOTAL_CUSTOM_DURATION;
+    const totalTime = timeRef.current % TOTAL_DURATION;
 
-    const currentStep = Math.floor(localTime / STEP_TIME);
-    const timeInStep = localTime % STEP_TIME;
+    // 🔒 Ensure step is always 0–4
+    const currentStep = Math.floor(totalTime / CYCLE_TIME) % STEPS;
+    const timeInCycle = totalTime % CYCLE_TIME;
 
     let angle;
-    if (timeInStep <= ROTATE_TIME) {
-      const t = timeInStep / ROTATE_TIME;
-      angle = -(currentStep + t) * (Math.PI * 2 / STEPS); // negative = opposite direction
+    if (timeInCycle < HOLD_TIME) {
+      // 🛑 HOLD at current step
+      angle = -currentStep * (Math.PI * 2 / STEPS);
     } else {
-      angle = -(currentStep + 1) * (Math.PI * 2 / STEPS);
+      // 🔄 ROTATE to next step (smoothly)
+      const t = (timeInCycle - HOLD_TIME) / ROTATE_TIME; // 0 → 1
+      angle = -(currentStep + t) * (Math.PI * 2 / STEPS);
     }
 
+    // Apply X-axis rotation (clockwise = negative angle)
     const half = angle / 2;
     sphereGroupRef.current.quaternion.set(
-      Math.sin(half),
-      0,
-      0,
-      Math.cos(half)
+      Math.sin(half), // x
+      0,              // y
+      0,              // z
+      Math.cos(half)  // w
     );
   });
 
@@ -65,8 +64,8 @@ function AstroModel() {
 
 function App() {
   return (
-    <div id="canvas-container">
-      <Canvas style={{ backgroundColor: 'deepskyblue' }} camera={{ position: [3, 2, 6], fov: 60 }}>
+    <div id="canvas-container" style={{ width: '100vw', height: '100vh' }}>
+      <Canvas camera={{ position: [3, 2, 6], fov: 60 }}>
         <ambientLight intensity={1} />
         <pointLight position={[10, 10, 10]} />
         <Suspense fallback={null}>
