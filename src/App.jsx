@@ -521,7 +521,7 @@ function App() {
                   fontWeight: '800',
                   color: '#FFFFFF',
                 }}>
-                  ONNET
+                  ONTENET
                 </div>
                 <div style={{
                   fontSize: '12px',
