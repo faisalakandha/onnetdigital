@@ -5,8 +5,8 @@ import * as THREE from 'three';
 
 // Timing for custom group35 animation
 const STEPS = 5;
-const ROTATE_TIME = 0.6;
-const HOLD_TIME = 0.2;
+const ROTATE_TIME = 3.2;
+const HOLD_TIME = 0.8;
 const STEP_TIME = ROTATE_TIME + HOLD_TIME;
 const TOTAL_CUSTOM_DURATION = STEPS * STEP_TIME; // 4.0s
 
