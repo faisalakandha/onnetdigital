@@ -108,15 +108,17 @@ function AstroModel({ onSphereUpdate, speedMultiplier, targetSphere, onAnimation
   useFrame((state, delta) => {
     if (!sphereGroupRef.current || sphere2IndexRef.current === -1) return;
 
+    // Don't adjust delta during click-to-move animation
+    // Only adjust for normal rotation
+    const adjustedDelta = isAnimatingRef.current ? delta : delta * speedMultiplier;
+    timeRef.current += adjustedDelta;
+
     // Sync GLB animation speed with rotation speed
     Object.values(actions).forEach((action) => {
       if (action) {
-        action.timeScale = speedMultiplier;
+        action.timeScale = isAnimatingRef.current ? 1.0 : speedMultiplier;
       }
     });
-
-    const adjustedDelta = delta * speedMultiplier;
-    timeRef.current += adjustedDelta;
     
     let angle;
     let currentStep;
