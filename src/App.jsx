@@ -4,8 +4,8 @@ import { useGLTF, useAnimations } from '@react-three/drei';
 import * as THREE from 'three';
 
 const STEPS = 5;
-const ROTATE_TIME = 0.6; // each 72° rotation takes exactly this long
-const HOLD_TIME = 0.2;   // each pause (including initial) lasts this long
+const ROTATE_TIME = 3; // each 72° rotation takes exactly this long
+const HOLD_TIME = 1.1;   // each pause (including initial) lasts this long
 const CYCLE_TIME = HOLD_TIME + ROTATE_TIME; // time per step: hold + rotate
 const TOTAL_DURATION = STEPS * CYCLE_TIME;  // full loop: 5 * (0.2 + 0.6) = 4.0s
 
