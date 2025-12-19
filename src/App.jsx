@@ -340,57 +340,67 @@ function AstroModel({ onSphereUpdate, speedMultiplier, targetSphere, onAnimation
 
 function SphereClickHandler({ onSphereClick, onSphereHover }) {
   const { camera, raycaster, scene } = useThree();
-  const hoveredSphereRef = useRef(null);
+  const [hoveredSphere, setHoveredSphere] = useState(null);
 
-  useFrame(() => {
-    const canvas = document.querySelector('canvas');
-    if (!canvas) return;
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      const canvas = document.querySelector('canvas');
+      if (!canvas) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const x = ((rect.width / 2) / rect.width) * 2 - 1;
-    const y = -((rect.height / 2) / rect.height) * 2 + 1;
+      const rect = canvas.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
-    raycaster.setFromCamera({ x, y }, camera);
+      raycaster.setFromCamera({ x, y }, camera);
 
-    let group35 = null;
-    scene.traverse((obj) => {
-      if (obj.name === 'group35') group35 = obj;
-    });
+      let group35 = null;
+      scene.traverse((obj) => {
+        if (obj.name === 'group35') group35 = obj;
+      });
 
-    if (group35) {
-      const spheres = group35.children.filter(child =>
-        child.name && child.name.toLowerCase().includes('sphere')
-      );
-      const intersects = raycaster.intersectObjects(spheres, true);
+      if (group35) {
+        const spheres = group35.children.filter(child =>
+          child.name && child.name.toLowerCase().includes('sphere')
+        );
+        const intersects = raycaster.intersectObjects(spheres, true);
 
-      if (intersects.length > 0) {
-        let obj = intersects[0].object;
-        while (obj.parent && !obj.name.toLowerCase().includes('sphere')) {
-          obj = obj.parent;
+        if (intersects.length > 0) {
+          let obj = intersects[0].object;
+          while (obj.parent && !obj.name.toLowerCase().includes('sphere')) {
+            obj = obj.parent;
+          }
+          if (obj.name.toLowerCase().includes('sphere')) {
+            if (obj.name !== hoveredSphere) {
+              setHoveredSphere(obj.name);
+              onSphereHover(obj.name);
+              canvas.style.cursor = 'pointer';
+            }
+            return;
+          }
         }
-        if (obj.name.toLowerCase().includes('sphere') && obj.name !== hoveredSphereRef.current) {
-          hoveredSphereRef.current = obj.name;
-          onSphereHover(obj.name);
-          canvas.style.cursor = 'pointer';
-        }
-      } else if (hoveredSphereRef.current) {
-        hoveredSphereRef.current = null;
+      }
+
+      if (hoveredSphere) {
+        setHoveredSphere(null);
         onSphereHover(null);
         canvas.style.cursor = 'grab';
       }
-    }
-  });
+    };
 
-  useEffect(() => {
     const handleClick = (event) => {
-      if (hoveredSphereRef.current) {
-        onSphereClick(hoveredSphereRef.current);
+      if (hoveredSphere) {
+        onSphereClick(hoveredSphere);
       }
     };
 
+    window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('click', handleClick);
-    return () => window.removeEventListener('click', handleClick);
-  }, [onSphereClick]);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('click', handleClick);
+    };
+  }, [camera, raycaster, scene, hoveredSphere, onSphereClick, onSphereHover]);
 
   return null;
 }
@@ -400,9 +410,7 @@ function App() {
   const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
   const [targetSphere, setTargetSphere] = useState(null);
   const [hoveredSphere, setHoveredSphere] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isSpeedVisible, setIsSpeedVisible] = useState(false);
 
   const handleSphereUpdate = (info) => {
     if (info.service) {
@@ -470,7 +478,7 @@ function App() {
         maxWidth: '1600px',
         margin: '0 auto'
       }}>
-        {/* Left Side - 3D Scene (Unchanged) */}
+        {/* Left Side - 3D Scene */}
         <div style={{
           height: '100%',
           display: 'flex',
@@ -649,8 +657,6 @@ function App() {
                     position: 'relative',
                     overflow: 'hidden'
                   }}
-                  onMouseEnter={() => setIsSpeedVisible(true)}
-                  onMouseLeave={() => setIsSpeedVisible(false)}
                 >
                   <div style={{
                     fontSize: '18px',
@@ -666,7 +672,7 @@ function App() {
           </div>
         </div>
 
-        {/* Right Side - IMPROVED Service Details */}
+        {/* Right Side - Service Details */}
         <div style={{
           display: 'flex',
           flexDirection: 'column',
@@ -711,9 +717,6 @@ function App() {
             }}>
               <div style={{
                 fontSize: '24px',
-                // background: currentService.gradient,
-                WebkitBackgroundClip: 'text',
-                // WebkitTextFillColor: 'transparent',
                 fontWeight: 'bold'
               }}>
                 {currentService.icon}
@@ -735,10 +738,7 @@ function App() {
               color: '#FFFFFF',
               margin: '0 0 20px 0',
               lineHeight: 1.1,
-              letterSpacing: '-1px',
-              // background: currentService.gradient,
-              // WebkitBackgroundClip: 'text',
-              // WebkitTextFillColor: 'transparent'
+              letterSpacing: '-1px'
             }}>
               {currentService.title}
             </h1>
